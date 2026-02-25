@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Calculadora de Concreto</title>
+    <style>
+        :root {
+            --bg-color: #f2f2f7;
+            --card-bg: #ffffff;
+            --text-main: #000000;
+            --text-muted: #8e8e93;
+            --primary-color: #007aff;
+            --primary-active: #005bb5;
+            --border-color: #c6c6c8;
+            --danger-color: #ff3b30;
+            --danger-bg: #ffeceb;
+            --success-color: #34c759;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 24px 16px 48px 16px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            text-align: center;
+            letter-spacing: -0.5px;
+        }
+
+        .section {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-main);
+            letter-spacing: -0.3px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 16px;
+            width: 100%;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+            min-width: 0;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select {
+            font-family: inherit;
+            font-size: 16px;
+            padding: 12px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: #fff;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            width: 100%;
+            box-sizing: border-box;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        select {
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%238e8e93%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px top 50%;
+            background-size: 12px auto;
+            padding-right: 32px;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            background-color: var(--primary-color);
+            color: #fff;
+            font-family: inherit;
+            font-size: 17px;
+            font-weight: 600;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: background-color 0.2s, transform 0.1s;
+            margin-top: 16px;
+            box-sizing: border-box;
+        }
+
+        .btn:active {
+            background-color: var(--primary-active);
+            transform: scale(0.98);
+        }
+
+        #mensagem_erro {
+            color: var(--danger-color);
+            background: var(--danger-bg);
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 15px;
+            font-weight: 500;
+            text-align: center;
+            border: 1px solid rgba(255, 59, 48, 0.2);
+        }
+
+        .result-container {
+            margin-top: 24px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 16px;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: var(--text-muted);
+        }
+
+        .result-value {
+            font-weight: 600;
+            text-align: right;
+            color: var(--text-main);
+        }
+
+        .result-item.highlight {
+            margin-top: 8px;
+            padding-top: 16px;
+            border-top: 2px solid var(--border-color);
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .result-item.highlight .result-label,
+        .result-item.highlight .result-value {
+            color: var(--text-main);
+        }
+
+        .result-item.highlight-primary .result-value {
+            color: var(--primary-color);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 400px) {
+            .form-row.stack-mobile {
+                flex-direction: column;
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Calculadora de Concreto</h1>
+    
+    <div id="mensagem_erro" class="hidden"></div>
+
+    <div class="section">
+        <div class="section-title">Elemento e Dimensões</div>
+        <div class="form-group">
+            <label for="tipo_elemento">Tipo de Elemento</label>
+            <select id="tipo_elemento">
+                <option value="viga_pilar">Viga ou Pilar</option>
+                <option value="laje">Laje</option>
+                <option value="sapata">Sapata</option>
+            </select>
+        </div>
+
+        <div id="dimensoes_viga_pilar" class="form-row">
+            <div class="form-group">
+                <label for="vp_b">Base (m)</label>
+                <input type="text" inputmode="decimal" id="vp_b" placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label for="vp_h">Altura (m)</label>
+                <input type="text" inputmode="decimal" id="vp_h" placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label for="vp_l">Comp. (m)</label>
+                <input type="text" inputmode="decimal" id="vp_l" placeholder="0.00">
+            </div>
+        </div>
+
+        <div id="dimensoes_laje" class="form-row hidden">
+            <div class="form-group">
+                <label for="laje_area">Área (m²)</label>
+                <input type="text" inputmode="decimal" id="laje_area" placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label for="laje_esp">Espessura (m)</label>
+                <input type="text" inputmode="decimal" id="laje_esp" placeholder="0.00">
+            </div>
+        </div>
+
+        <div id="dimensoes_sapata" class="form-row hidden">
+            <div class="form-group">
+                <label for="sap_base">Base (m)</label>
+                <input type="text" inputmode="decimal" id="sap_base" placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label for="sap_alt">Altura (m)</label>
+                <input type="text" inputmode="decimal" id="sap_alt" placeholder="0.00">
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Traço e Perda</div>
+        <div class="form-group">
+            <label for="perda">Fator de Perda (%)</label>
+            <input type="text" inputmode="decimal" id="perda" value="5">
+        </div>
+        <label>Proporção do Traço</label>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="traco_cimento">Cimento</label>
+                <input type="text" inputmode="decimal" id="traco_cimento" value="1">
+            </div>
+            <div class="form-group">
+                <label for="traco_areia">Areia</label>
+                <input type="text" inputmode="decimal" id="traco_areia" value="2">
+            </div>
+            <div class="form-group">
+                <label for="traco_brita">Brita</label>
+                <input type="text" inputmode="decimal" id="traco_brita" value="3">
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Custos Unitários</div>
+        <div class="form-group">
+            <label for="preco_cimento">Saco de Cimento 50kg (R$)</label>
+            <input type="text" inputmode="decimal" id="preco_cimento" value="35.00">
+        </div>
+        <div class="form-row stack-mobile">
+            <div class="form-group">
+                <label for="preco_areia">Areia por m³ (R$)</label>
+                <input type="text" inputmode="decimal" id="preco_areia" value="120.00">
+            </div>
+            <div class="form-group">
+                <label for="preco_brita">Brita por m³ (R$)</label>
+                <input type="text" inputmode="decimal" id="preco_brita" value="110.00">
+            </div>
+        </div>
+    </div>
+
+    <button type="button" class="btn" id="botao_calcular">Calcular Materiais</button>
+
+    <div id="container_resultados" class="section result-container hidden">
+        <div class="section-title">Resultados da Estimativa</div>
+        
+        <div class="result-item">
+            <span class="result-label">Volume bruto</span>
+            <span class="result-value" id="res_vol_bruto"></span>
+        </div>
+        <div class="result-item">
+            <span class="result-label">Volume com perda</span>
+            <span class="result-value" id="res_vol_perda"></span>
+        </div>
+        
+        <div class="result-item highlight">
+            <span class="result-label">Cimento</span>
+            <span class="result-value" id="res_cimento_qtd"></span>
+        </div>
+        <div class="result-item">
+            <span class="result-label">Custo de cimento</span>
+            <span class="result-value" id="res_custo_cimento"></span>
+        </div>
+
+        <div class="result-item highlight">
+            <span class="result-label">Areia</span>
+            <span class="result-value" id="res_areia_vol"></span>
+        </div>
+        <div class="result-item">
+            <span class="result-label">Custo de areia</span>
+            <span class="result-value" id="res_custo_areia"></span>
+        </div>
+
+        <div class="result-item highlight">
+            <span class="result-label">Brita</span>
+            <span class="result-value" id="res_brita_vol"></span>
+        </div>
+        <div class="result-item">
+            <span class="result-label">Custo de brita</span>
+            <span class="result-value" id="res_custo_brita"></span>
+        </div>
+
+        <div class="result-item highlight highlight-primary">
+            <span class="result-label">Custo Total Estimado</span>
+            <span class="result-value" id="res_custo_total"></span>
+        </div>
+        <div class="result-item">
+            <span class="result-label">Custo por m³</span>
+            <span class="result-value" id="res_custo_m3"></span>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', inicializarCalculadora);
+
+    function inicializarCalculadora() {
+        const seletorTipo = document.getElementById('tipo_elemento');
+        seletorTipo.addEventListener('change', atualizarCamposDimensoes);
+        
+        const botaoCalcular = document.getElementById('botao_calcular');
+        botaoCalcular.addEventListener('click', executarCalculo);
+        
+        atualizarCamposDimensoes();
+    }
+
+    function atualizarCamposDimensoes() {
+        const tipo = document.getElementById('tipo_elemento').value;
+        
+        document.getElementById('dimensoes_viga_pilar').classList.add('hidden');
+        document.getElementById('dimensoes_laje').classList.add('hidden');
+        document.getElementById('dimensoes_sapata').classList.add('hidden');
+        
+        if (tipo === 'viga_pilar') {
+            document.getElementById('dimensoes_viga_pilar').classList.remove('hidden');
+        } else if (tipo === 'laje') {
+            document.getElementById('dimensoes_laje').classList.remove('hidden');
+        } else if (tipo === 'sapata') {
+            document.getElementById('dimensoes_sapata').classList.remove('hidden');
+        }
+    }
+
+    function lerNumero(id) {
+        let valorStr = document.getElementById(id).value.trim();
+        if (valorStr === '') return NaN;
+
+        // Mantém apenas números, pontos e vírgulas
+        valorStr = valorStr.replace(/[^\d.,]/g, '');
+
+        if (valorStr.includes(',')) {
+            // Formato PT-BR: remove pontos de milhar e troca vírgula por ponto
+            valorStr = valorStr.replace(/\./g, '').replace(',', '.');
+        }
+
+        const valor = parseFloat(valorStr);
+        return isNaN(valor) ? NaN : valor;
+    }
+
+    function validarValores(...valores) {
+        return valores.every(v => v > 0 && !isNaN(v));
+    }
+
+    function mostrarErro(mensagem) {
+        const el = document.getElementById('mensagem_erro');
+        el.textContent = mensagem;
+        el.classList.remove('hidden');
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function ocultarErro() {
+        document.getElementById('mensagem_erro').classList.add('hidden');
+    }
+
+    function calcularVolumeVigaPilar(b, h, l) {
+        return b * h * l;
+    }
+
+    function calcularVolumeLaje(area, espessura) {
+        return area * espessura;
+    }
+
+    function calcularVolumeSapata(base, altura) {
+        return base * base * altura;
+    }
+
+    function calcularProporcaoTraco(cimento, areia, brita) {
+        const total = cimento + areia + brita;
+        return {
+            cimento: cimento / total,
+            areia: areia / total,
+            brita: brita / total
+        };
+    }
+
+    function aplicarPerda(volume, percentual) {
+        return volume * (1 + (percentual / 100));
+    }
+
+    function executarCalculo() {
+        ocultarErro();
+
+        const tipo = document.getElementById('tipo_elemento').value;
+        let volumeBruto = 0;
+
+        // Etapa 1: Volume do Elemento
+        if (tipo === 'viga_pilar') {
+            const b = lerNumero('vp_b');
+            const h = lerNumero('vp_h');
+            const l = lerNumero('vp_l');
+            if (!validarValores(b, h, l)) return mostrarErro('Por favor, preencha todas as dimensões da Viga ou Pilar corretamente.');
+            volumeBruto = calcularVolumeVigaPilar(b, h, l);
+        } else if (tipo === 'laje') {
+            const area = lerNumero('laje_area');
+            const esp = lerNumero('laje_esp');
+            if (!validarValores(area, esp)) return mostrarErro('Por favor, preencha a área e a espessura da laje corretamente.');
+            volumeBruto = calcularVolumeLaje(area, esp);
+        } else if (tipo === 'sapata') {
+            const base = lerNumero('sap_base');
+            const alt = lerNumero('sap_alt');
+            if (!validarValores(base, alt)) return mostrarErro('Por favor, preencha a base e a altura da sapata corretamente.');
+            volumeBruto = calcularVolumeSapata(base, alt);
+        }
+
+        // Etapa 2: Fator de Perda
+        const perda = lerNumero('perda');
+        if (perda < 0) return mostrarErro('O fator de perda não pode ser negativo.');
+        const volumeFinal = aplicarPerda(volumeBruto, perda);
+
+        // Etapa 3: Dosagem pelo Traço
+        const tracoCimento = lerNumero('traco_cimento');
+        const tracoAreia = lerNumero('traco_areia');
+        const tracoBrita = lerNumero('traco_brita');
+        
+        if (!validarValores(tracoCimento, tracoAreia, tracoBrita)) {
+            return mostrarErro('Os valores do traço devem ser maiores que zero.');
+        }
+
+        const proporcoes = calcularProporcaoTraco(tracoCimento, tracoAreia, tracoBrita);
+        const volumeCimento = volumeFinal * proporcoes.cimento;
+        const volumeAreia = volumeFinal * proporcoes.areia;
+        const volumeBrita = volumeFinal * proporcoes.brita;
+
+        // Etapa 4: Quantidades Reais
+        const densidadeCimento = 1400; // kg/m³
+        const massaCimento = volumeCimento * densidadeCimento;
+        const sacosCimento = Math.ceil(massaCimento / 50);
+
+        // Etapa 5: Custos
+        const precoCimento = lerNumero('preco_cimento');
+        const precoAreia = lerNumero('preco_areia');
+        const precoBrita = lerNumero('preco_brita');
+
+        if (precoCimento < 0 || precoAreia < 0 || precoBrita < 0) {
+            return mostrarErro('Os preços dos materiais não podem ser negativos.');
+        }
+
+        const custoCimento = sacosCimento * precoCimento;
+        const custoAreia = volumeAreia * precoAreia;
+        const custoBrita = volumeBrita * precoBrita;
+        const custoTotal = custoCimento + custoAreia + custoBrita;
+        
+        const custoPorM3 = volumeFinal > 0 ? custoTotal / volumeFinal : 0;
+
+        exibirResultados({
+            volumeBruto,
+            volumeFinal,
+            massaCimento,
+            sacosCimento,
+            volumeAreia,
+            volumeBrita,
+            custoCimento,
+            custoAreia,
+            custoBrita,
+            custoTotal,
+            custoPorM3
+        });
+    }
+
+    function formatarNumero(valor, decimais = 2) {
+        return valor.toLocaleString('pt-BR', { minimumFractionDigits: decimais, maximumFractionDigits: decimais });
+    }
+
+    function formatarMoeda(valor) {
+        return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function exibirResultados(dados) {
+        document.getElementById('res_vol_bruto').textContent = formatarNumero(dados.volumeBruto) + ' m³';
+        document.getElementById('res_vol_perda').textContent = formatarNumero(dados.volumeFinal) + ' m³';
+        
+        document.getElementById('res_cimento_qtd').textContent = `${dados.sacosCimento} sacos (${formatarNumero(dados.massaCimento, 1)} kg)`;
+        document.getElementById('res_areia_vol').textContent = formatarNumero(dados.volumeAreia) + ' m³';
+        document.getElementById('res_brita_vol').textContent = formatarNumero(dados.volumeBrita) + ' m³';
+        
+        document.getElementById('res_custo_cimento').textContent = formatarMoeda(dados.custoCimento);
+        document.getElementById('res_custo_areia').textContent = formatarMoeda(dados.custoAreia);
+        document.getElementById('res_custo_brita').textContent = formatarMoeda(dados.custoBrita);
+        
+        document.getElementById('res_custo_total').textContent = formatarMoeda(dados.custoTotal);
+        document.getElementById('res_custo_m3').textContent = formatarMoeda(dados.custoPorM3);
+        
+        const containerResultados = document.getElementById('container_resultados');
+        containerResultados.classList.remove('hidden');
+        
+        setTimeout(() => {
+            containerResultados.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 100);
+    }
+</script>
+</body>
+</html>
